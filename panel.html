@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Administración · Aurora’s Cosmetics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7f2;color:#33291f;font:14px/1.5 Arial}header,section,dialog{background:white}header{border-bottom:1px solid #e5d8c6}main,header div{width:min(1180px,92%);margin:auto}header div,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header div,.row{justify-content:space-between;padding:18px 0}a,em,small{color:#93652e;text-decoration:none}a{font:22px Georgia}small{display:block;font:600 11px Arial;letter-spacing:2px}aside{font-size:12px;color:#705d46;padding-top:22px}h1,h2{font:normal 32px Georgia;margin:0}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.045em}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #dfd2c1;border-radius:9px;padding:10px 14px;min-width:0}button{cursor:pointer}button:hover{border-color:#a6763b;background:#fcf5ea}button.active{background:#392e23;color:white}.gold{background:#e1bf87;border:0;font-weight:bold;border-radius:30px;padding:13px 21px}nav button{background:none;border:none}section{border:1px solid #eadfce;border-radius:16px;margin:16px 0 50px;padding:0 22px 22px}article{display:grid;grid-template-columns:95px 1fr 1fr 1fr auto;gap:12px;align-items:center;border-top:1px solid #eee4d8;padding:19px 0;overflow-wrap:anywhere}i{font:12px Arial;padding:6px 10px;border-radius:20px;justify-self:start;background:#f9edd3;color:#845409}.s1{background:#ddede4;color:#30634b}.s2{background:#e4ebf6;color:#345573}.s3{background:#f7e4e1;color:#923b35}.detail{color:#786957;font-size:13px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.days button{padding:8px 1px;font-size:12px}.days b{display:block;font:22px Georgia;margin:5px}dialog{width:min(460px,94%);border:none;border-radius:18px;padding:26px;color:inherit}dialog::backdrop{background:#30241970}label{display:grid;gap:4px;margin:12px 0}form input,form select{width:100%}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}.week button{width:100%;margin-bottom:8px;text-align:left;padding:9px;font-size:12px;overflow-wrap:anywhere}.week i{display:inline-block;margin-top:6px}img{width:65px;height:60px;object-fit:cover;border-radius:9px}
+@media(max-width:780px){section{padding:0 12px 12px}article{grid-template-columns:1fr 1fr;gap:9px}article button{grid-column:2;grid-row:1;justify-self:end}.week{display:block}.week button{display:grid;grid-template-columns:1fr 1fr;align-items:center}.days{gap:3px}nav{gap:1px}nav button{padding:10px}h2{font-size:24px}header div{gap:16px}input,select{font-size:16px}}
+</style><header><div><a href="/">Aurora’s<small>COSMETICS</small></a><nav id="tabs"></nav><a href="/" style="font:14px Arial">Volver al sitio ↗</a></div></header>
+<main><aside>VISTA DE PRUEBA · Datos ficticios. No introduzcas información real. Los cambios se pierden al recargar.</aside><div id="view"></div></main>
+<dialog id="modal"><form id="edit" autocomplete="off"></form></dialog>
+<script>
+const $=id=>document.getElementById(id), names=['Agenda','Personal','Precios','Horarios'],states=['Pendiente','Confirmada','Completada','Cancelada'],days=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo']
+const date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12),fmt=d=>d.toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})
+let day=new Date(),week=false,page=0
+const people=[{name:'Elena Ruiz',role:'Esteticista'},{name:'Clara Vega',role:'Especialista facial'}],services=['Cuidado facial','Cuidado corporal','Experiencia LED'].map((name,i)=>({name,price:[85,120,65][i],duration:[60,90,30][i]})),hours=days.map((name,i)=>({name,start:'09:00',end:i===5?'14:00':'18:00',open:i===6?'Cerrado':'Abierto'}))
+const appointments=['Lucía Díaz','Paula Sol','Eva León','Alma Reyes','Ana Ríos','Julia Mora','Sara Gil','Nora Vidal'].map((name,i)=>({name,date:date(add(day,[0,0,0,0,1,2,-1,-2][i])),time:['09:00','10:30','13:00','15:30'][i%4],staff:i%2,service:i%3,status:[2,1,0,3,1,0,2,2][i]}))
+const data=[appointments,people,services,hours],esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),btn=(label,action,c='')=>'<button class="'+c+'" onclick="'+action+'">'+label+'</button>',badge=a=>'<i class="s'+a.status+'">'+states[a.status]+'</i>',list=d=>appointments.filter(a=>a.date===date(d)).sort((a,b)=>a.time.localeCompare(b.time))
+function render(){
+$('tabs').innerHTML=names.map((n,i)=>btn(n,'page='+i+';render()',page===i?'active':'')).join('')
+let html='<div class="row"><h1>'+['Agenda <em>de citas</em>','Personal','Precios <em>y duración</em>','Horarios <em>de atención</em>'][page]+'</h1>'+(page<2?btn(page?'＋ Añadir persona':'＋ Nueva cita','show(-1)','gold'):'')+'</div>'
+if(page){
+html+='<section><div class="row"><small>'+['','EQUIPO','TRATAMIENTOS','SEMANA HABITUAL'][page]+'</small></div>'
+data[page].forEach((a,i)=>html+='<article>'+(page===2?'<img alt="" src="assets/'+['cuidado-facial','cuidado-corporal','experiencia-led'][i]+'.webp">':'<b>'+esc(a.name)+'</b>')+(page===1?'<span>'+esc(a.role)+'</span><span></span><span></span>':page===2?'<b>'+a.name+'</b><span>'+a.duration+' min</span><span>$'+a.price+'</span>':'<span>'+a.open+'</span><span>'+(a.open==='Abierto'?a.start+' – '+a.end:'')+'</span><span></span>')+btn('Editar','show('+i+')')+'</article>')
+}else{
+let dates=days.map((_,i)=>add(day,i-(day.getDay()+6)%7))
+html+='<div class="row"><nav>'+btn('‹','move(-1)')+btn('Hoy','day=new Date();render()')+btn('›','move(1)')+'</nav><input aria-label="Fecha" type="date" value="'+date(day)+'" onchange="if(this.value){day=new Date(this.value+\'T12:00\');render()}"><nav>'+btn('Día','week=false;render()',week?'':'active')+btn('Semana','week=true;render()',week?'active':'')+'</nav></div><section><div class="row"><h2>'+(week?fmt(dates[0])+' – '+fmt(dates[6]):fmt(day))+'</h2><span>'+ (week?dates.flatMap(list):list(day)).length+' citas</span></div><div class="days">'+dates.map((d,i)=>btn(days[i].slice(0,3)+'<b>'+d.getDate()+'</b>'+list(d).length+' citas','pick('+i+')',date(d)===date(day)?'active':'')).join('')+'</div>'
+if(week)html+='<div class="week">'+dates.map((d,i)=>'<div>'+list(d).map(a=>btn('<b>'+days[i].slice(0,3)+' '+a.time+'</b><div>'+esc(a.name)+'</div>'+services[a.service].name+badge(a),'show('+appointments.indexOf(a)+')')).join('')+'</div>').join('')+'</div>'
+else html+='<div class="row"><small>'+days[(day.getDay()+6)%7].toUpperCase()+'</small></div>'+(list(day).map(a=>'<article><b>'+a.time+'<div class="detail">'+services[a.service].duration+' min</div></b><strong>'+esc(a.name)+'</strong><div>'+services[a.service].name+'<div class="detail">'+esc(people[a.staff].name)+'</div></div>'+badge(a)+btn('Editar','show('+appointments.indexOf(a)+')')+'</article>').join('')||'<p>No hay citas para este día.</p>')
+}
+$('view').innerHTML=html+'</section>'
+}
+function move(n){day=add(day,n*(week?7:1));render()}
+function pick(i){day=add(day,i-(day.getDay()+6)%7);week=false;render()}
+function show(i){
+let a=data[page][i]||{date:date(day),time:'09:00',status:0}
+function field(k,label,type='text',options){return '<label>'+label+(options?'<select name="'+k+'">'+options.map((v,j)=>'<option value="'+j+'" '+(j==a[k]?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':'<input required maxlength="60" name="'+k+'" type="'+type+'" '+(type==='number'?'min="'+(k==='price'?0:1)+'" step="'+(k==='price'?0.01:1)+'"':'')+' value="'+esc(a[k]??'')+'">')+'</label>'}
+$('edit').innerHTML='<h2>'+[i<0?'Nueva cita':'Editar cita',i<0?'Añadir persona':'Editar persona',a.name,a.name][page]+'</h2>'+[
+field('name','Cliente ficticio')+field('date','Fecha','date')+field('time','Hora','time')+field('service','Tratamiento','',services.map(s=>s.name))+field('staff','Profesional','',people.map(p=>p.name))+field('status','Estado','',states),
+field('name','Nombre')+field('role','Especialidad'),
+field('price','Precio de ejemplo ($)','number')+field('duration','Duración en minutos','number'),
+field('open','Disponibilidad','',['Abierto','Cerrado'])+field('start','Apertura','time')+field('end','Cierre','time')][page]+'<div class="row"><button type="button" onclick="this.closest(\'dialog\').close()">Cancelar</button><button class="gold">Aplicar en la demo</button></div>'
+if(page===3)$('edit').elements.open.value=a.open==='Abierto'?0:1
+$('edit').onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target));if(page===3)v.open=['Abierto','Cerrado'][v.open];if(i<0)data[page].push(v);else Object.assign(a,v);if(!page)day=new Date(v.date+'T12:00');$('modal').close();render()}
+$('modal').showModal()
+}
+render()
+</script></html>
